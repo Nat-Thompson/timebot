@@ -43,7 +43,7 @@ CLIENTS = {  # Dev Ops prefix (lowercased, letters only) -> Items prefix
     "ironclad": "IRONCLAD", "botanical": "BOTANICALDESIGNS", "botanicaldesigns": "BOTANICALDESIGNS",
     "atlasrfid": "ATLASRFID", "atlasre": "ATLASREALESTATE", "landscapeportal": "SAVVYOTTER",
     "neave": "NEAVE", "sitelandscape": "SITELANDSCAPE", "vgauge": "SCHOEL", "lw": "LW", "landscapeworkshop": "LW", "fleet": "SAVVYOTTER",
-    "catalest": "CATALEST", "catalestwebsite": "CATALEST", "lwdatabridge": "LW", "lamberts": "LAMBERTS",
+    "catalest": "CATALEST", "catalestwebsite": "CATALEST", "lwdatabridge": "LW", "lamberts": "LAMBERTS", "creativeimage": "CREATIVEIMAGE",
 }
 
 
