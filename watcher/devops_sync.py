@@ -35,7 +35,7 @@ CLIENTS = {  # Dev Ops prefix (lowercased, letters only) -> Items prefix
     "strata": "STRATA", "focalpointe": "FOCALPOINTE", "focalpointecashapp": "FOCALPOINTE",
     "focalpointearapp": "FOCALPOINTE", "fpyooz": "FOCALPOINTE", "fp": "FOCALPOINTE",
     "alanhorticulture": "ALANHORT", "alanhort": "ALANHORT", "scottbyron": "SCOTTBYRON", "perdido": "PERDIDO",
-    "smartlink": "SMARTLINK", "weathermatic": "SMARTLINK","winterberry": "WINTERBERRY", "diamond": "DIAMOND", "greenery": "GREENERY",
+    "smartlink": "SMARTLINK", "weathermatic": "SMARTLINK", "armstronggardencenter": "ARMSTRONG", "armstronggarden": "ARMSTRONG", "savvyfintech": "SAVVYFINTECH", "winterberry": "WINTERBERRY", "diamond": "DIAMOND", "greenery": "GREENERY",
     "diamondpaylocity": "DIAMOND", "diamondlandscapingfieldclix": "DIAMOND", "diamondlandscaping": "DIAMOND", "timberlineukg": "TIMBERLINE", "timberlinesage": "TIMBERLINE",
     "timberline": "TIMBERLINE", "lawnpro": "LAWNPRO", "thelawnpro": "LAWNPRO",
     "lawnpestsolutions": "LAWNPEST", "lawnpest": "LAWNPEST",
