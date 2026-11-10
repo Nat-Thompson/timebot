@@ -84,12 +84,17 @@ for c in new:
     else:
         client, name = items_name(c["name"])
         flag = "" if client else "  [UNMAPPED CLIENT PREFIX: rename the card and add it to CLIENTS]"
+        # Nat 11-10: Dev Ops work for Ian (Weathermatic/SmartLink) is Support - Billable so Reid makes the billing call.
+        billable = client == "SMARTLINK"
+        label = LABELS["support-billable"] if billable else LABELS["operations"]
+        why = ("Support - Billable per Nat's SmartLink rule (Reid decides billing)" if billable
+               else "Operations per Nat's deploy-hours rule")
         desc = (f"Deployment request - {c['shortUrl']}\n\nMirrored by WATCHER from the Dev Ops board "
-                f"(list: {lists.get(c['idList'], '?')}). Label is Operations per Nat's deploy-hours rule.")
+                f"(list: {lists.get(c['idList'], '?')}). Label is {why}.")
         if DRY:
             print("WOULD CREATE", c["shortLink"], "->", name, flag)
         else:
-            made = call("POST", "cards", {"idList": LISTS["prioritized"], "idLabels": LABELS["operations"],
+            made = call("POST", "cards", {"idList": LISTS["prioritized"], "idLabels": label,
                                           "name": name, "desc": desc, "pos": "top"})
             assert made["name"] == name and made["desc"] == desc
             print("CREATED", made["shortLink"], "<-", c["shortLink"], "|", name, flag)
