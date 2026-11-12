@@ -31,7 +31,7 @@ DRY = "--dry-run" in sys.argv
 
 CLIENTS = {  # Dev Ops prefix (lowercased, letters only) -> Items prefix
     "downtoearth": "DOWNTOEARTH", "dte": "DOWNTOEARTH", "flowerpower": "SCOTTBYRON",
-    "sbcflowerpower": "SCOTTBYRON", "flowerpowernetproject": "SCOTTBYRON", "nextlevel": "NEXTLEVEL",
+    "sbcflowerpower": "SCOTTBYRON", "flowerpowernetproject": "SCOTTBYRON", "nextlevel": "NEXTLEVEL", "nextlevelweb": "NEXTLEVEL", "nextlevelapi": "NEXTLEVEL",
     "strata": "STRATA", "focalpointe": "FOCALPOINTE", "focalpointecashapp": "FOCALPOINTE",
     "focalpointearapp": "FOCALPOINTE", "fpyooz": "FOCALPOINTE", "fp": "FOCALPOINTE",
     "alanhorticulture": "ALANHORT", "alanhort": "ALANHORT", "scottbyron": "SCOTTBYRON", "perdido": "PERDIDO",
