@@ -108,6 +108,34 @@ Clock times (like `9:00`, `10:15 am`) are intentionally ignored — only explici
 
 ---
 
+## Daily Tempo check-and-backfill (watcher/tempo_backfill.py)
+
+Nat's rule from 2026-11-12. The Claude-time entries (20-second cap) stay as they are; the script adds Nat's own time on top, per weekday in CT:
+
+1. **Meetings**: calendar events Nat attended (not declined) with another attendee, at the Savvy Minutes recording length when one matches (local API on 127.0.0.1:8765), else the scheduled length. Skips deploy notification blocks, PLACEHOLDER and maintenance blocks Nat organizes, all-day, focus and out-of-office events. Credited to the client's `Meetings - <Month YYYY>` card, else the client's card worked that day, else its most recent card. Internal Reid/515 meetings go to `[SAVVYOTTER] Internal meetings (Reid, 515) - <Month YYYY>`.
+2. **Nat active**: Nat's real messages in every session transcript (`~/.claude/projects/*/*.jsonl`, `origin.kind == human`; no tool results, cross-session messages, task notifications, system reminders or scheduled prompts), merged into one timeline. Each gap counts at most 5 minutes, credited to the card the receiving session logs Tempo to (else a card link in its prompts, else the WATCHER coordination card).
+3. **Email**: 5 minutes per sent email, on the client's card by recipient domain, else the WATCHER coordination card. Teams is skipped (reading it would mark chats read).
+4. **No double counting**: meetings win over Nat active, which wins over email. A day whose comments were already reconstructed from Nat's engaged time (11-04) is left alone. A meetings card whose first entry was the meeting itself has that entry replaced, not added to.
+5. **Top-up to 8h** (weekdays only): a day under 480 minutes gets the shortfall split across its cards in proportion to their minutes, marked `top-up to 8h: +N` on its own line. Not evidence-based, by Nat's choice.
+
+Each comment keeps line 1 as `[date: YYYY-MM-DD] <summary> - <N> minutes`, keeps any notes, and gets a `breakdown: claude Xm, meetings Xm, Nat active Xm, email Xm` line plus source lines. Comments are edited in place (same action id); one is created only when none exists. Re-runs recompute from the breakdown line (fallback `watcher/state/tempo_backfill.json`), so nothing is added twice. Every write is read back and checked for `%XX`. Cards without a billing label are listed as `NO BILLING LABEL`.
+
+Inputs the script cannot fetch (refresh them first, files must be under 12 h old unless `--allow-stale`):
+
+- `watcher/state/tempo_calendar_raw.json`: Calendar `list_events` (primary, `timeZone` America/Chicago, `startTime` first day 00:00, `endTime` day after the last 00:00, `orderBy` startTime, `pageSize` 250).
+- `watcher/state/gmail_sent_raw.json`: `{"threads": [...]}` from Gmail `search_threads` `in:sent after:<first> before:<day after last>` (METADATA_ONLY, every page), plus a `get_thread` (METADATA_ONLY) result appended for each thread whose `messageCount` exceeds its messages list. The script refuses incomplete threads.
+
+```bash
+cd C:\git\savvyotter\timebot\watcher
+set PYTHONPATH=.
+python tempo_backfill.py --previous-workday --dry-run --verbose   # Mon: Fri..Sun, else yesterday
+python tempo_backfill.py --previous-workday
+python tempo_backfill.py --date 2026-11-11
+python tempo_backfill.py --from 2026-11-02 --to 2026-11-11
+```
+
+---
+
 ## Email Report
 
 **Subject:** `TIMEBOT | 2026-03-18 | 5 cards | 4h 50m`
