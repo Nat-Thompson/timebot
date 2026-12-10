@@ -163,6 +163,10 @@ def build():
     snap = {"generated_at": NOW.isoformat(timespec="seconds"),
             "generated_ct": NOW.astimezone(CT).strftime("%a %b %d, %I:%M %p CT").replace(" 0", " "),
             "today": TODAY}
+    # WATCHER loop health (12/10: the loop died 11/25 unnoticed for 15 days). doing_diff.py writes
+    # last_pass.txt at the start of every pass; the page shows its age and turns red past 45 minutes.
+    lp = os.path.join(STATE, "last_pass.txt")
+    snap["watcher_last_pass"] = open(lp).read().strip() if os.path.exists(lp) else None
     # Doing and Done are split Client / Internal (2026-10-20); "column" is the list the card sits in.
     snap["doing"] = [{**card_detail(c, devops), "column": col}
                      for col in ("client", "internal") for c in lists[f"doing_{col}"]]

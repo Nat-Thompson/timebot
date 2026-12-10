@@ -168,12 +168,22 @@ function status(st) {
   return `<div class="status"><span class="when">${esc(ago(st.age_h))}${st.kind ? " &middot; " + esc(st.kind) : ""}</span>${esc(st.text)}</div>`;
 }
 
+// WATCHER loop health: last pass from state/last_pass.txt; red past 45 min (the loop died 11/25 unseen).
+function loopPill(s) {
+  const lastPass = (loopDoc && loopDoc.last_pass) || s.watcher_last_pass;
+  if (!lastPass) return ` <span class="pill crit">WATCHER loop: no pass recorded</span>`;
+  const m = (Date.now() - Date.parse(lastPass)) / 60000;
+  const cls = m <= 45 ? "ok" : "crit";
+  const txt = m <= 45 ? "WATCHER loop running" : "WATCHER loop may be down";
+  return ` <span class="pill ${cls}">${txt}: last pass ${m < 1 ? "just now" : esc(ago(m / 60))}</span>`;
+}
+
 function render(s) {
   const now = Date.now(), gen = Date.parse(s.generated_at), ageMin = (now - gen) / 60000;
   const freshCls = ageMin < 45 ? "ok" : ageMin < 120 ? "warn" : "crit";
   document.getElementById("fresh").innerHTML =
     `<span class="muted">Last refreshed</span> <b class="mono">${esc(s.generated_ct)}</b>` +
-    `<span class="pill ${freshCls}">${ageMin < 1 ? "just now" : esc(ago(ageMin / 60))}</span>`;
+    `<span class="pill ${freshCls}">${ageMin < 1 ? "just now" : esc(ago(ageMin / 60))}</span>` + loopPill(s);
 
   const A = s.actions || [], p1 = A.filter(a => a.priority === 1).length;
   const nrOld = (s.needs_reply || []).filter(r => (r.age_h || 0) > 24).length;
@@ -302,22 +312,35 @@ function render(s) {
   if (location.hash && !render.jumped) { render.jumped = true; document.querySelector(location.hash)?.scrollIntoView(); }
 }
 
-let latest = null;
+let latest = null, loopDoc = null;
+// 12/10: the full snapshot is also published as the artifact file snapshot.json (too large to push
+// through the chat each pass). Use whichever of file and db document is newer.
+function take(d) {
+  if (!d) return;
+  if (latest && Date.parse(latest.generated_at) >= Date.parse(d.generated_at)) return;
+  latest = d; render(latest);
+}
+async function pullFile() {
+  try { const r = await fetch("snapshot.json", {cache: "no-store"}); if (r.ok) take(await r.json()); } catch (e) {}
+}
+pullFile(); setInterval(pullFile, 300000);
 setInterval(() => { if (latest) render(latest); }, 60000); // keep the "x min ago" labels honest
 
 (async () => {
   const db = window.claude?.use ? await window.claude.use("db") : null;
   if (!db) {
+    if (latest) return;
     document.getElementById("fresh").innerHTML = `<span class="pill crit">Snapshot unavailable in this view</span>`;
     document.querySelector("#boot p").textContent = "This view cannot read the dashboard data. Open the page signed in to claude.ai as its owner.";
     return;
   }
   db.doc("dash/snapshot").onSnapshot(snap => {
     if (!snap.exists) return;
-    latest = snap.data();
-    render(latest);
+    take(snap.data());
   }, err => {
     document.getElementById("fresh").innerHTML = `<span class="pill crit">Live updates stopped (${esc(err.code)}). Reload the page.</span>`;
   });
+  // Small doc written every pass: {last_pass: ISO}. Keeps the loop pill live between snapshots.
+  db.doc("dash/loop").onSnapshot(d => { if (d.exists) { loopDoc = d.data(); if (latest) render(latest); } }, () => {});
 })();
 </script>
