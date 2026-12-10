@@ -38,7 +38,7 @@ def scrub(text):
 
 
 def title_of(text, fallback):
-    m = re.search(r"<title>(.*?)</title>", text, re.S | re.I) or re.search(r"<h1[^>]*>(.*?)</h1>", text, re.S | re.I)
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", text, re.S | re.I) or re.search(r"<title>(.*?)</title>", text, re.S | re.I)
     t = re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else fallback
     return html.unescape(re.sub(r"\s+", " ", t))
 
