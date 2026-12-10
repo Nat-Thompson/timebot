@@ -96,8 +96,31 @@ def keywords():
     return sorted(words, key=len, reverse=True)
 
 
+# External attendees show as their company, not a guessed name from the address (Nat, 2026-12-10:
+# "bmclaughlin" should read "Alan Horticulture"). Add domains here as new clients appear.
+ORGS = {
+    "alanhort.com": "Alan Horticulture",
+    "codeoptimalsolutions.com": "515 Solutions",
+    "landscapeworkshop.com": "Landscape Workshop",
+    "weathermatic.com": "Weathermatic",
+    "gymbusinessmanager.com": "Gym Business Manager",
+    "moneymovers.com": "Gym Business Manager",
+    "sungrowllc.com": "Sungrow",
+    "msnwgroup.com": "MSNW",
+    "halsteadusa.com": "Halstead",
+}
+
+
 def name_of(a):
-    return a.get("displayName") or a["email"].split("@")[0].replace(".", " ").title()
+    email = a["email"].lower()
+    domain = email.split("@")[-1]
+    if domain in ORGS and domain != "codeoptimalsolutions.com":
+        return ORGS[domain]
+    if a.get("displayName"):
+        return a["displayName"]
+    if domain not in ("savvyotter.com", "gmail.com", "codeoptimalsolutions.com") and "." in domain:
+        return ORGS.get(domain) or domain.rsplit(".", 1)[0].replace("-", " ").title()
+    return email.split("@")[0].replace(".", " ").title()
 
 
 def slug(title):
@@ -226,7 +249,7 @@ def plan(raw_path, dry):
             state = "WRITE"
         else:
             state = "later"
-        others = [name_of(a) for a in ev.get("attendees", []) if not (a.get("self") or a.get("email") == ME)]
+        others = list(dict.fromkeys(name_of(a) for a in ev.get("attendees", []) if not (a.get("self") or a.get("email") == ME)))
         rows.append((start, f"{change}{state:16} {start:%a %m/%d} {hm(start)}-{hm(end)} CT | {ev.get('summary', '')} "
                             f"| {why} | with {', '.join(others) or 'nobody'}"
                             + (f" | brief due {hm(due)} -> {os.path.join(BRIEF_DIR, s + '-brief-' + day + '.html')}"
